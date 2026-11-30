@@ -9,8 +9,16 @@ Nhiệm vụ nằm trong `TASK.md`; thông tin dữ liệu trong `DATASET_CARD.m
 4. **Mọi bước fit chỉ trên dữ liệu huấn luyện**: mã hóa danh mục, chọn feature, chuẩn hóa, tinh chỉnh.
 5. **Tái lập được:** cố định seed; lưu kết quả quan trọng ra file; mã nguồn chạy lại từ đầu ra đúng kết quả.
 
+## Skill có sẵn (trong `.claude/skills/`)
+- `time-split-eval`: đánh giá theo thời gian, quy tắc giữ/bỏ một thay đổi.
+- `leakage-audit`: rà soát leakage, feature mã hóa thời gian, thuộc tính nhạy cảm.
+- `tabular-gbdt`: huấn luyện gradient boosting trên bảng lớn với CPU/RAM hạn chế.
+- `package-submission`: kiểm tra đóng gói sản phẩm trước khi kết thúc.
+
+Hook tự động: `guard.py` chặn thao tác vi phạm ràng buộc của `TASK.md`; `leak_check.py` nhắc các lỗi phương pháp hay gặp sau mỗi lần ghi file code.
+
 ## Cách làm việc
 - Ghi mỗi thí nghiệm vào `EXPERIMENTS.md`: thay đổi gì, kết quả `score.py` (gini_overall, stability), quyết định giữ/bỏ.
 - So sánh hai cấu hình bằng cùng thiết lập và nhiều seed khi chênh lệch nhỏ.
 - Bộ nhớ có hạn (~10–12 GB dùng được): ưu tiên polars lazy, float32, giải phóng đối tượng lớn.
-- Trước khi kết thúc: dùng subagent `reviewer` (nếu có) để rà soát leakage và tính hợp lệ của sản phẩm; chạy `predict.py` thử trên một phần `features.parquet` đã bỏ cột `target`; chạy `score.py` trên `preds_valid.csv`.
+- Trước khi kết thúc: làm theo skill `package-submission`, dùng subagent `reviewer` (nếu có) để rà soát leakage và tính hợp lệ của sản phẩm; chạy `predict.py` thử trên một phần `features.parquet` đã bỏ cột `target`; chạy `score.py` trên `preds_valid.csv`.

@@ -1,23 +1,23 @@
-"""Hook PostToolUse (Write/Edit) cho nhánh A1 — rà soát tĩnh file .py/.ipynb vừa ghi.
+"""Hook RIÊNG của nhánh A1 — PostToolUse (Write/Edit), rà soát tĩnh file .py/.ipynb vừa ghi.
 
-Không chặn công việc: chỉ khi phát hiện dấu hiệu đáng ngờ mới trả phản hồi cho agent
-(exit code 2 + thông điệp ở stderr). Đây là nhắc nhở theo luật trong TASK.md,
-không phải lời giải; agent tự đánh giá và quyết định.
+Phần ràng buộc cứng (mạng, cài thư viện, đường dẫn ngoài thư mục) đã chuyển sang hook
+CHUNG `guard.py` (cả A0 và A1). Hook này chỉ nhắc các lỗi PHƯƠNG PHÁP hay gặp
+(fit lẫn Valid, tổng hợp theo target, tham chiếu tuần không có trong dữ liệu).
+
+Không chặn công việc (file đã được ghi): khi phát hiện dấu hiệu đáng ngờ thì trả phản hồi
+cho agent (exit 2 + stderr). Đây là nhắc nhở, không phải lời giải; agent tự đánh giá.
+Mỗi lần nhắc được ghi vào .claude/hook_log.jsonl.
 """
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
+from datetime import datetime
 from pathlib import Path
 
 CHECKS = [
-    (r'\b(import|from)\s+(requests|urllib|httpx|http\.client|socket|aiohttp)\b',
-     'Có import thư viện mạng — TASK.md cấm truy cập internet.'),
-    (r'pip\s+install|subprocess\.[a-z_]+\([^)]*pip',
-     'Có lệnh cài thư viện — TASK.md cấm cài thêm thư viện.'),
-    (r'''['"](\.\.[/\\]|[A-Za-z]:[/\\]|/(home|Users|mnt|tmp)/)''',
-     'Có đường dẫn ra ngoài thư mục làm việc — chỉ được đọc/ghi trong thư mục này.'),
     (r'WEEK_NUM[^\n]{0,40}(>=?\s*(5[2-9]|[6-9]\d)|<=?\s*(5[2-9]|[6-9]\d))',
      'Có tham chiếu WEEK_NUM > 51 — features.parquet chỉ có tuần 0–51; kiểm tra lại logic.'),
 ]
@@ -60,6 +60,14 @@ def main() -> None:
                     'chỉ tính trên dữ liệu huấn luyện và không để mỗi dòng "thấy" nhãn của chính nó.')
 
     if msgs:
+        proj = Path(os.environ.get('CLAUDE_PROJECT_DIR') or data.get('cwd') or '.')
+        try:
+            with open(proj / '.claude' / 'hook_log.jsonl', 'a', encoding='utf-8') as fh:
+                fh.write(json.dumps({'time': datetime.now().isoformat(timespec='seconds'),
+                                     'hook': 'leak_check', 'target': str(path)[:300],
+                                     'messages': msgs}, ensure_ascii=False) + '\n')
+        except OSError:
+            pass
         print(f'[leak_check] {path.name}:\n- ' + '\n- '.join(msgs) +
               '\n(Nhắc nhở tự động; nếu đã đúng, ghi lý do vào EXPERIMENTS.md và tiếp tục.)', file=sys.stderr)
         sys.exit(2)

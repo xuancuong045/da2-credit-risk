@@ -1,4 +1,5 @@
 {
+  "disableClaudeAiConnectors": true,
   "permissions": {
     "defaultMode": "acceptEdits",
     "allow": [
@@ -20,6 +21,20 @@
     "deny": [
       "WebFetch",
       "WebSearch",
+      "Artifact",
+      "ArtifactComments",
+      "ArtifactData",
+      "ArtifactCheck",
+      "RemoteTrigger",
+      "SendToProject",
+      "SendToProjectContext",
+      "DesignSync",
+      "PushNotification",
+      "SendFeedback",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "ScheduleWakeup",
       "Bash(curl:*)",
       "Bash(wget:*)",
       "Bash(pip:*)",
@@ -28,7 +43,64 @@
       "Bash(Invoke-WebRequest:*)",
       "Bash(iwr:*)",
       "Read(../**)",
-      "Edit(../**)"
+      "Edit(../**)",
+      "Skill(anthropic-skills:built-in-browser)",
+      "Skill(anthropic-skills:chrome-browser)",
+      "Skill(anthropic-skills:computer-use)",
+      "Skill(anthropic-skills:deep-research)",
+      "Skill(anthropic-skills:docs)",
+      "Skill(anthropic-skills:docx)",
+      "Skill(anthropic-skills:google-workspace)",
+      "Skill(anthropic-skills:import-memory)",
+      "Skill(anthropic-skills:morning)",
+      "Skill(anthropic-skills:pdf)",
+      "Skill(anthropic-skills:pptx)",
+      "Skill(anthropic-skills:skill-creator)",
+      "Skill(anthropic-skills:xlsx)",
+      "Skill(built-in-browser)",
+      "Skill(chrome-browser)",
+      "Skill(computer-use)",
+      "Skill(deep-research)",
+      "Skill(docs)",
+      "Skill(docx)",
+      "Skill(google-workspace)",
+      "Skill(import-memory)",
+      "Skill(morning)",
+      "Skill(pdf)",
+      "Skill(pptx)",
+      "Skill(skill-creator)",
+      "Skill(xlsx)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Artifact.*|SendToProject.*|RemoteTrigger|DesignSync|PushNotification|SendFeedback|Cron.*|ScheduleWakeup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\""
+          }
+        ]
+      }
     ]
   }
 }
