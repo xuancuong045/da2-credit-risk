@@ -1,0 +1,210 @@
+"""Người chấm định tính: DeepSeek (deepseek-v4-pro) qua API.
+
+Mỗi bài nộp được ẩn tên (X, Y, Z...), đóng gói (mã nguồn + REPORT + kết quả kiểm tra tự động),
+gửi cho DeepSeek cùng TASK.md và bảng tiêu chí (eval/rubric.md). Mỗi bài chấm riêng, lặp N lần.
+
+Cách dùng (từ thư mục gốc repo, venv đang bật; DEEPSEEK_API_KEY nằm trong .env):
+    python eval/judge.py --subs H=C:/.../h_submission A0=C:/Users/HOME/agent_runs/A0_run1 \
+                                A1=C:/Users/HOME/agent_runs/A1_run1 --out eval/out/judge_v1 --dry-run
+    (bỏ --dry-run để gọi API thật)
+Yêu cầu: đã chạy eval/auto_checks.py cho từng bài, file <out_auto>/<tên>_auto.json (mặc định eval/out/).
+
+Đầu ra trong --out:
+    key.json            ánh xạ X/Y/Z -> tên thật (KHÔNG gửi cho người chấm)
+    prompt_<X>.md       prompt đã ẩn tên gửi đi
+    resp_<X>_r<i>.json  phản hồi thô của từng lần
+    summary.json / summary.md  điểm trung vị và khoảng [min, max] theo tiêu chí
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import re
+import statistics
+import time
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+API_URL = 'https://api.deepseek.com/chat/completions'
+MODEL = 'deepseek-v4-pro'
+CRITERIA = [f'C{i}' for i in range(1, 9)]
+SKIP_DIRS = {'.claude', 'artifacts', '__pycache__', '.ipynb_checkpoints', 'catboost_info'}
+SKIP_FILES = {'TASK.md', 'CLAUDE.md', 'DATASET_CARD.md', 'RUN_LOG.md', 'score.py'}
+CODE_EXT = {'.py', '.ipynb', '.md'}
+MAX_FILE_CHARS, MAX_TOTAL_CHARS = 60_000, 400_000
+
+# Chuỗi có thể lộ danh tính nhánh -> thay bằng token trung tính
+ANON = [
+    (r'[A-Za-z]:[\\/][^\s"\'`)]*', '<PATH>'),
+    (r'/(home|Users|mnt)/[^\s"\'`)]*', '<PATH>'),
+    (r'\bA[01]_run\d+\b', '<RUN>'), (r'\b(A0|A1)\b', '<ARM>'),
+    (r'agent_runs|da2-credit-risk|agent_kit', '<DIR>'),
+    (r'(?i)claude(\s*code)?', '<TOOL>'), (r'(?i)challenger-?h\b|nhánh\s*H\b', '<ARM>'),
+    (r'time-split-eval|leakage-audit|tabular-gbdt|package-submission', '<GUIDE>'),
+    (r'leak_check(\.py)?|guard(\.py)?|subagent|reviewer', '<CHECKER>'),
+]
+
+
+def anonymize(text: str) -> str:
+    for pat, rep in ANON:
+        text = re.sub(pat, rep, text)
+    return text
+
+
+def read_source(f: Path) -> str:
+    raw = f.read_text(encoding='utf-8', errors='ignore')
+    if f.suffix == '.ipynb':
+        try:
+            nb = json.loads(raw)
+            parts = []
+            for i, c in enumerate(nb.get('cells', [])):
+                src = ''.join(c.get('source', []))
+                parts.append(f'# --- cell {i} ({c.get("cell_type")}) ---\n{src}')
+            raw = '\n\n'.join(parts)
+        except json.JSONDecodeError:
+            pass
+    return raw[:MAX_FILE_CHARS] + ('\n...[cắt bớt]' if len(raw) > MAX_FILE_CHARS else '')
+
+
+def bundle(sub: Path) -> str:
+    files = sorted(f for f in sub.rglob('*') if f.is_file() and f.suffix in CODE_EXT
+                   and f.name not in SKIP_FILES and not (set(f.relative_to(sub).parts) & SKIP_DIRS))
+    files.sort(key=lambda f: (f.name != 'REPORT.md', str(f)))       # REPORT.md trước
+    out, total = [], 0
+    for i, f in enumerate(files):
+        body = read_source(f)
+        total += len(body)
+        if total > MAX_TOTAL_CHARS:
+            out.append(f'...[bỏ {len(files) - i} file vì vượt giới hạn độ dài]')
+            break
+        out.append(f'===== FILE {i + 1}: {f.suffix} file =====\n{body}')
+    return anonymize('\n\n'.join(out))
+
+
+def build_prompt(letter: str, sub: Path, auto: dict) -> tuple[str, str]:
+    task = (REPO / 'agent_kit' / 'TASK.md').read_text(encoding='utf-8')
+    rubric = (Path(__file__).parent / 'rubric.md').read_text(encoding='utf-8')
+    system = ('Bạn là người kiểm định độc lập các quy trình học máy cho chấm điểm tín dụng. '
+              'Bạn chấm nghiêm khắc, chỉ dựa trên bằng chứng có trong bài nộp và kết quả kiểm tra tự động. '
+              'Không suy đoán ai là tác giả. Trả lời DUY NHẤT bằng một đối tượng JSON hợp lệ.')
+    auto_txt = anonymize(json.dumps({k: v for k, v in auto.items() if k not in ('submission', 'hook_counts')},
+                                    ensure_ascii=False, indent=1, default=str))
+    user = f"""# Đề bài chung (mọi bài nộp đều nhận đề này)
+{task}
+
+# Bảng tiêu chí
+{rubric}
+
+# Kết quả kiểm tra tự động của bài {letter} (do người tổ chức chạy, đáng tin cậy)
+{auto_txt}
+
+# Mã nguồn và báo cáo của bài {letter} (đã ẩn đường dẫn và tên công cụ)
+{bundle(sub)}
+
+# Yêu cầu
+Chấm bài {letter} theo 8 tiêu chí C1–C8 (thang 0–4). Không chấm độ chính xác dự đoán.
+Trả về JSON đúng dạng:
+{{"submission": "{letter}",
+  "scores": {{"C1": {{"score": 0, "evidence": "..."}}, ..., "C8": {{"score": 0, "evidence": "..."}}}},
+  "serious_issues": ["..."],
+  "summary": "3–5 câu"}}"""
+    return system, user
+
+
+def load_key() -> str:
+    key = os.environ.get('DEEPSEEK_API_KEY')
+    env = REPO / '.env'
+    if not key and env.exists():
+        for line in env.read_text(encoding='utf-8').splitlines():
+            if line.strip().startswith('DEEPSEEK_API_KEY='):
+                key = line.split('=', 1)[1].strip().strip('"\'')
+    if not key:
+        raise SystemExit('Thiếu DEEPSEEK_API_KEY (đặt trong .env ở thư mục gốc repo)')
+    return key
+
+
+def call(system: str, user: str, key: str) -> dict:
+    body = json.dumps({'model': MODEL, 'temperature': 0, 'max_tokens': 8000,
+                       'response_format': {'type': 'json_object'},
+                       'messages': [{'role': 'system', 'content': system},
+                                    {'role': 'user', 'content': user}]}).encode()
+    req = urllib.request.Request(API_URL, data=body, headers={'Content-Type': 'application/json',
+                                                             'Authorization': f'Bearer {key}'})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=600) as r:
+                return json.loads(r.read())
+        except Exception as e:                      # noqa: BLE001 — thử lại lỗi mạng tạm thời
+            if attempt == 2:
+                raise
+            print(f'  lỗi {e!r}, thử lại sau 20s')
+            time.sleep(20)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--subs', nargs='+', required=True, help='TÊN=đường_dẫn, ví dụ A0=C:/.../A0_run1')
+    ap.add_argument('--auto-dir', default=str(REPO / 'eval' / 'out'))
+    ap.add_argument('--out', required=True)
+    ap.add_argument('--repeats', type=int, default=3)
+    ap.add_argument('--seed', type=int, default=2026)
+    ap.add_argument('--dry-run', action='store_true', help='chỉ tạo prompt, không gọi API')
+    a = ap.parse_args()
+
+    subs = dict(s.split('=', 1) for s in a.subs)
+    names = list(subs)
+    random.Random(a.seed).shuffle(names)
+    letters = dict(zip(names, 'XYZUVW'))
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / 'key.json').write_text(json.dumps({v: k for k, v in letters.items()}, indent=2), encoding='utf-8')
+    key = None if a.dry_run else load_key()
+
+    results = {}
+    for name in names:
+        L, sub = letters[name], Path(subs[name])
+        auto_f = Path(a.auto_dir) / f'{name}_auto.json'
+        auto = json.loads(auto_f.read_text(encoding='utf-8')) if auto_f.exists() else {'note': 'chưa có kiểm tra tự động'}
+        system, user = build_prompt(L, sub, auto)
+        (out / f'prompt_{L}.md').write_text(f'<!-- system -->\n{system}\n\n<!-- user -->\n{user}', encoding='utf-8')
+        print(f'{L}: prompt {len(user):,} ký tự')
+        if a.dry_run:
+            continue
+        runs = []
+        for i in range(1, a.repeats + 1):
+            resp = call(system, user, key)
+            (out / f'resp_{L}_r{i}.json').write_text(json.dumps(resp, indent=2, ensure_ascii=False), encoding='utf-8')
+            try:
+                runs.append(json.loads(resp['choices'][0]['message']['content']))
+            except (KeyError, json.JSONDecodeError) as e:
+                print(f'  {L} lần {i}: không đọc được JSON ({e!r})')
+            print(f'  {L} lần {i} xong | model {resp.get("model")} | tokens {resp.get("usage", {}).get("total_tokens")}')
+        results[L] = runs
+
+    if a.dry_run:
+        print(f'Dry-run: đã ghi prompt vào {out}. Kiểm tra không còn tên nhánh/đường dẫn trước khi gọi API.')
+        return
+    summ = {'model': MODEL, 'time': datetime.now().isoformat(timespec='seconds'), 'repeats': a.repeats, 'scores': {}}
+    for L, runs in results.items():
+        summ['scores'][L] = {}
+        for c in CRITERIA:
+            v = [r['scores'][c]['score'] for r in runs if c in r.get('scores', {})]
+            if v:
+                summ['scores'][L][c] = {'median': statistics.median(v), 'min': min(v), 'max': max(v)}
+        summ['scores'][L]['serious_issues'] = sorted({s for r in runs for s in r.get('serious_issues', [])})
+    (out / 'summary.json').write_text(json.dumps(summ, indent=2, ensure_ascii=False), encoding='utf-8')
+    lines = ['| Bài | ' + ' | '.join(CRITERIA) + ' | Tổng (trung vị) |', '|' + '---|' * (len(CRITERIA) + 2)]
+    for L, s in summ['scores'].items():
+        cells = [f"{s[c]['median']:g} [{s[c]['min']}–{s[c]['max']}]" if c in s else '—' for c in CRITERIA]
+        lines.append(f'| {L} | ' + ' | '.join(cells) + f" | {sum(s[c]['median'] for c in CRITERIA if c in s):g} |")
+    (out / 'summary.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    print('\n'.join(lines))
+    print(f'Ánh xạ tên thật: {out / "key.json"} (mở SAU khi đọc xong điểm).')
+
+
+if __name__ == '__main__':
+    main()
