@@ -16,3 +16,7 @@ __pycache__/
 *.npy
 
 eval/out/
+
+# Bài nộp nhánh H: mô hình và dự đoán (tạo lại bằng submissions/H/src/train.py)
+submissions/*/artifacts/
+submissions/*/preds_valid.csv
