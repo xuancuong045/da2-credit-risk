@@ -1,12 +1,16 @@
-"""Người chấm định tính: DeepSeek (deepseek-v4-pro) qua API.
+"""Người chấm định tính: DeepSeek V4 Flash bản miễn phí qua OpenRouter (mặc định),
+hoặc DeepSeek v4-pro qua API của DeepSeek (--provider deepseek, trả phí).
 
 Mỗi bài nộp được ẩn tên (X, Y, Z...), đóng gói (mã nguồn + REPORT + kết quả kiểm tra tự động),
 gửi cho DeepSeek cùng TASK.md và bảng tiêu chí (eval/rubric.md). Mỗi bài chấm riêng, lặp N lần.
 
-Cách dùng (từ thư mục gốc repo, venv đang bật; DEEPSEEK_API_KEY nằm trong .env):
+Cách dùng (từ thư mục gốc repo, venv đang bật; OPENROUTER_API_KEY nằm trong .env,
+hoặc DEEPSEEK_API_KEY nếu dùng --provider deepseek):
     python eval/judge.py --subs H=C:/.../h_submission A0=C:/Users/HOME/agent_runs/A0_run1 \
                                 A1=C:/Users/HOME/agent_runs/A1_run1 --out eval/out/judge_v1 --dry-run
     (bỏ --dry-run để gọi API thật)
+Giới hạn bản miễn phí OpenRouter: 20 request/phút, 50 request/ngày (tính cả request lỗi);
+5 bài x 3 lần = 15 request.
 Yêu cầu: đã chạy eval/auto_checks.py cho từng bài, file <out_auto>/<tên>_auto.json (mặc định eval/out/).
 
 Đầu ra trong --out:
@@ -24,13 +28,18 @@ import random
 import re
 import statistics
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-API_URL = 'https://api.deepseek.com/chat/completions'
-MODEL = 'deepseek-v4-pro'
+PROVIDERS = {
+    'openrouter': {'url': 'https://openrouter.ai/api/v1/chat/completions',
+                   'model': 'deepseek/deepseek-v4-flash:free', 'key': 'OPENROUTER_API_KEY'},
+    'deepseek': {'url': 'https://api.deepseek.com/chat/completions',
+                 'model': 'deepseek-v4-pro', 'key': 'DEEPSEEK_API_KEY'},
+}
 CRITERIA = [f'C{i}' for i in range(1, 9)]
 SKIP_DIRS = {'.claude', 'artifacts', '__pycache__', '.ipynb_checkpoints', 'catboost_info'}
 SKIP_FILES = {'TASK.md', 'CLAUDE.md', 'DATASET_CARD.md', 'RUN_LOG.md', 'score.py'}
@@ -115,34 +124,59 @@ Trả về JSON đúng dạng:
     return system, user
 
 
-def load_key() -> str:
-    key = os.environ.get('DEEPSEEK_API_KEY')
+def load_key(name: str) -> str:
+    key = os.environ.get(name)
     env = REPO / '.env'
     if not key and env.exists():
         for line in env.read_text(encoding='utf-8').splitlines():
-            if line.strip().startswith('DEEPSEEK_API_KEY='):
+            if line.strip().startswith(f'{name}='):
                 key = line.split('=', 1)[1].strip().strip('"\'')
     if not key:
-        raise SystemExit('Thiếu DEEPSEEK_API_KEY (đặt trong .env ở thư mục gốc repo)')
+        raise SystemExit(f'Thiếu {name} (đặt trong .env ở thư mục gốc repo)')
     return key
 
 
-def call(system: str, user: str, key: str) -> dict:
-    body = json.dumps({'model': MODEL, 'temperature': 0, 'max_tokens': 8000,
-                       'response_format': {'type': 'json_object'},
-                       'messages': [{'role': 'system', 'content': system},
-                                    {'role': 'user', 'content': user}]}).encode()
-    req = urllib.request.Request(API_URL, data=body, headers={'Content-Type': 'application/json',
-                                                             'Authorization': f'Bearer {key}'})
+def call(system: str, user: str, key: str, cfg: dict) -> dict:
+    payload = {'model': cfg['model'], 'temperature': 0, 'max_tokens': 8000,
+               'response_format': {'type': 'json_object'},
+               'messages': [{'role': 'system', 'content': system},
+                            {'role': 'user', 'content': user}]}
+    headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {key}'}
     for attempt in range(3):
+        req = urllib.request.Request(cfg['url'], data=json.dumps(payload).encode(), headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=600) as r:
-                return json.loads(r.read())
+                resp = json.loads(r.read())
+            if 'error' in resp:                      # OpenRouter có thể trả lỗi trong thân với mã 200
+                raise RuntimeError(json.dumps(resp['error'], ensure_ascii=False))
+            return resp
+        except urllib.error.HTTPError as e:
+            detail = e.read().decode('utf-8', 'ignore')[:500]
+            if attempt == 2:
+                raise SystemExit(f'HTTP {e.code}: {detail}')
+            if e.code == 400 and 'response_format' in payload:   # nhà cung cấp không nhận json_object
+                payload.pop('response_format')
+                print('  nhà cung cấp không nhận response_format, gửi lại không kèm (prompt vẫn yêu cầu JSON)')
+                continue
+            wait = 65 if e.code == 429 else 20
+            print(f'  HTTP {e.code}: {detail[:200]} | thử lại sau {wait}s')
+            time.sleep(wait)
         except Exception as e:                      # noqa: BLE001 — thử lại lỗi mạng tạm thời
             if attempt == 2:
                 raise
             print(f'  lỗi {e!r}, thử lại sau 20s')
             time.sleep(20)
+
+
+def parse_json(content: str) -> dict:
+    """Đọc JSON trong câu trả lời; chấp nhận cả khi model bọc trong ```json ... ```."""
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError:
+        i, j = content.find('{'), content.rfind('}')
+        if i == -1 or j <= i:
+            raise
+        return json.loads(content[i:j + 1])
 
 
 def main() -> None:
@@ -153,16 +187,20 @@ def main() -> None:
     ap.add_argument('--repeats', type=int, default=3)
     ap.add_argument('--seed', type=int, default=2026)
     ap.add_argument('--dry-run', action='store_true', help='chỉ tạo prompt, không gọi API')
+    ap.add_argument('--provider', choices=list(PROVIDERS), default='openrouter')
+    ap.add_argument('--sleep', type=float, default=5.0, help='nghỉ giữa hai request (giây)')
     a = ap.parse_args()
 
     subs = dict(s.split('=', 1) for s in a.subs)
     names = list(subs)
     random.Random(a.seed).shuffle(names)
-    letters = dict(zip(names, 'XYZUVW'))
+    letters = dict(zip(names, 'XYZUVWQR'))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'key.json').write_text(json.dumps({v: k for k, v in letters.items()}, indent=2), encoding='utf-8')
-    key = None if a.dry_run else load_key()
+    cfg = PROVIDERS[a.provider]
+    key = None if a.dry_run else load_key(cfg['key'])
+    print(f"Người chấm: {cfg['model']} ({a.provider})")
 
     results = {}
     for name in names:
@@ -176,19 +214,23 @@ def main() -> None:
             continue
         runs = []
         for i in range(1, a.repeats + 1):
-            resp = call(system, user, key)
+            resp = call(system, user, key, cfg)
             (out / f'resp_{L}_r{i}.json').write_text(json.dumps(resp, indent=2, ensure_ascii=False), encoding='utf-8')
             try:
-                runs.append(json.loads(resp['choices'][0]['message']['content']))
-            except (KeyError, json.JSONDecodeError) as e:
+                choice = resp['choices'][0]
+                if choice.get('finish_reason') == 'length':
+                    print(f'  {L} lần {i}: câu trả lời bị cắt do max_tokens')
+                runs.append(parse_json(choice['message']['content'] or ''))
+            except (KeyError, IndexError, TypeError, json.JSONDecodeError) as e:
                 print(f'  {L} lần {i}: không đọc được JSON ({e!r})')
             print(f'  {L} lần {i} xong | model {resp.get("model")} | tokens {resp.get("usage", {}).get("total_tokens")}')
+            time.sleep(a.sleep)
         results[L] = runs
 
     if a.dry_run:
         print(f'Dry-run: đã ghi prompt vào {out}. Kiểm tra không còn tên nhánh/đường dẫn trước khi gọi API.')
         return
-    summ = {'model': MODEL, 'time': datetime.now().isoformat(timespec='seconds'), 'repeats': a.repeats, 'scores': {}}
+    summ = {'model': cfg['model'], 'provider': a.provider, 'time': datetime.now().isoformat(timespec='seconds'), 'repeats': a.repeats, 'scores': {}}
     for L, runs in results.items():
         summ['scores'][L] = {}
         for c in CRITERIA:
