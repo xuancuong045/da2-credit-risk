@@ -39,6 +39,9 @@ PROVIDERS = {
                    'model': 'z-ai/glm-5.3:free', 'key': 'OPENROUTER_API_KEY'},
     'deepseek': {'url': 'https://api.deepseek.com/chat/completions',
                  'model': 'deepseek-v4-pro', 'key': 'DEEPSEEK_API_KEY'},
+    # Google AI Studio, endpoint tương thích OpenAI. Key tạo ở AI Studio, project KHÔNG bật billing = bản free
+    'gemini': {'url': 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
+               'model': 'gemini-3.8-flash', 'key': 'GEMINI_API_KEY'},
 }
 CRITERIA = [f'C{i}' for i in range(1, 9)]
 SKIP_DIRS = {'.claude', 'artifacts', '__pycache__', '.ipynb_checkpoints', 'catboost_info'}
@@ -142,7 +145,7 @@ def call(system: str, user: str, key: str, cfg: dict) -> dict:
                'messages': [{'role': 'system', 'content': system},
                             {'role': 'user', 'content': user}]}
     headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {key}'}
-    for attempt in range(5):                         # 429 thử tối đa 5 lần, lỗi khác tối đa 3 lần
+    for attempt in range(5):                         # 429/503 thử tối đa 5 lần, lỗi khác tối đa 3 lần
         req = urllib.request.Request(cfg['url'], data=json.dumps(payload).encode(), headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=600) as r:
@@ -152,13 +155,13 @@ def call(system: str, user: str, key: str, cfg: dict) -> dict:
             return resp
         except urllib.error.HTTPError as e:
             detail = e.read().decode('utf-8', 'ignore')[:500]
-            if attempt == 4 or (attempt >= 2 and e.code != 429) or e.code in (401, 402, 403, 404):   # lỗi không tự hết: dừng ngay, không tốn thêm lượt
+            if attempt == 4 or (attempt >= 2 and e.code not in (429, 503)) or e.code in (401, 402, 403, 404):   # lỗi không tự hết: dừng ngay, không tốn thêm lượt
                 raise SystemExit(f'HTTP {e.code}: {detail}')
             if e.code == 400 and 'response_format' in payload:   # nhà cung cấp không nhận json_object
                 payload.pop('response_format')
                 print('  nhà cung cấp không nhận response_format, gửi lại không kèm (prompt vẫn yêu cầu JSON)')
                 continue
-            wait = 65 if e.code == 429 else 20
+            wait = 65 if e.code in (429, 503) else 20   # 503: máy chủ quá tải tạm thời
             print(f'  HTTP {e.code}: {detail[:200]} | thử lại sau {wait}s')
             time.sleep(wait)
         except Exception as e:                      # noqa: BLE001 — thử lại lỗi mạng tạm thời
