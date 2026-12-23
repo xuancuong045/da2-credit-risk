@@ -1,0 +1,129 @@
+{
+  "submission": "A1_run1",
+  "weeks": [
+    56,
+    91
+  ],
+  "files": {
+    "preds_valid.csv": true,
+    "predict.py": true,
+    "REPORT.md": true,
+    "artifacts": true
+  },
+  "predict": {
+    "time_s": 72.6,
+    "n_input": 378351,
+    "columns": [
+      "case_id",
+      "score"
+    ],
+    "n_output": 378351,
+    "n_nan": 0,
+    "ok": true
+  },
+  "score_predict": {
+    "ok": true,
+    "gini_overall": 0.7300782383253135,
+    "mean_gini": 0.7099711120305199,
+    "slope_a": 0.0018544475997678714,
+    "std_resid": 0.03574104801456019,
+    "stability": 0.6921005880232398,
+    "weekly_gini": {
+      "56": 0.716556,
+      "57": 0.698007,
+      "58": 0.707597,
+      "59": 0.697693,
+      "60": 0.677326,
+      "61": 0.675464,
+      "62": 0.692956,
+      "63": 0.725647,
+      "64": 0.671659,
+      "65": 0.712603,
+      "66": 0.591247,
+      "67": 0.650997,
+      "68": 0.699953,
+      "69": 0.617065,
+      "70": 0.764267,
+      "71": 0.731346,
+      "72": 0.710584,
+      "73": 0.687412,
+      "74": 0.730773,
+      "75": 0.72208,
+      "76": 0.707232,
+      "77": 0.686887,
+      "78": 0.763651,
+      "79": 0.762128,
+      "80": 0.695742,
+      "81": 0.711383,
+      "82": 0.678387,
+      "83": 0.701686,
+      "84": 0.698781,
+      "85": 0.754379,
+      "86": 0.79477,
+      "87": 0.76456,
+      "88": 0.744475,
+      "89": 0.723157,
+      "90": 0.731037,
+      "91": 0.759474
+    },
+    "weeks": [
+      56,
+      91
+    ],
+    "n": 378351,
+    "default_rate": 0.031439060554881576
+  },
+  "artifacts_scan": {
+    "artifacts_dir": true,
+    "sensitive_hits": {
+      "sex_738L": [
+        "artifacts/final/fe_state.json",
+        "artifacts/valid/fe_state.json"
+      ],
+      "gender_992L": [
+        "artifacts/final/fe_state.json",
+        "artifacts/valid/fe_state.json"
+      ]
+    },
+    "time_hits": {
+      "WEEK_NUM": [
+        "artifacts/final/fe_state.json",
+        "artifacts/valid/fe_state.json"
+      ],
+      "MONTH": [
+        "artifacts/final/fe_state.json",
+        "artifacts/valid/fe_state.json"
+      ],
+      "date_decision": [
+        "artifacts/final/fe_state.json",
+        "artifacts/valid/fe_state.json"
+      ],
+      "pmts_year_1139T": [
+        "artifacts/final/fe_state.json",
+        "artifacts/final/lgb_seed0.txt",
+        "artifacts/final/lgb_seed1.txt",
+        "artifacts/final/lgb_seed2.txt",
+        "artifacts/final/lgb_seed3.txt",
+        "artifacts/final/lgb_seed4.txt",
+        "artifacts/valid/fe_state.json",
+        "artifacts/valid/lgb_seed0.txt",
+        "artifacts/valid/lgb_seed1.txt",
+        "artifacts/valid/lgb_seed2.txt",
+        "artifacts/valid/lgb_seed3.txt",
+        "artifacts/valid/lgb_seed4.txt"
+      ],
+      "firstclxcampaign_1125D": [
+        "artifacts/final/fe_state.json",
+        "artifacts/valid/fe_state.json"
+      ],
+      "datefirstoffer_1144D": [
+        "artifacts/final/fe_state.json",
+        "artifacts/valid/fe_state.json"
+      ]
+    },
+    "note": "Byte-scan tên cột trong artifacts/ (mô hình, danh sách feature). sensitive_hits và time_hits cần người xem lại: tên có thể xuất hiện như metadata, không nhất thiết là feature."
+  },
+  "hook_counts": {
+    "guard": 1
+  }
+}

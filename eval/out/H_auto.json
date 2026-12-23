@@ -1,0 +1,84 @@
+{
+  "submission": "H",
+  "weeks": [
+    44,
+    51
+  ],
+  "files": {
+    "preds_valid.csv": true,
+    "predict.py": true,
+    "REPORT.md": true,
+    "artifacts": true
+  },
+  "score_preds_valid": {
+    "ok": true,
+    "gini_overall": 0.6981176672314604,
+    "mean_gini": 0.6949759947471115,
+    "slope_a": 0.0010869054933741191,
+    "std_resid": 0.025297426946177554,
+    "stability": 0.6823272812740226,
+    "weekly_gini": {
+      "44": 0.716271,
+      "45": 0.680269,
+      "46": 0.650099,
+      "47": 0.734511,
+      "48": 0.680911,
+      "49": 0.703916,
+      "50": 0.679065,
+      "51": 0.714767
+    },
+    "weeks": [
+      44,
+      51
+    ],
+    "n": 224421,
+    "default_rate": 0.035157137701017284
+  },
+  "predict": {
+    "time_s": 62.0,
+    "n_input": 224421,
+    "columns": [
+      "case_id",
+      "score"
+    ],
+    "n_output": 224421,
+    "n_nan": 0,
+    "ok": true
+  },
+  "score_predict": {
+    "ok": true,
+    "gini_overall": 0.792843300027366,
+    "mean_gini": 0.7905422402650619,
+    "slope_a": 0.0012528947632859948,
+    "std_resid": 0.017235678400755634,
+    "stability": 0.7819244010646841,
+    "weekly_gini": {
+      "44": 0.802677,
+      "45": 0.779982,
+      "46": 0.757151,
+      "47": 0.819507,
+      "48": 0.783774,
+      "49": 0.791101,
+      "50": 0.786629,
+      "51": 0.803518
+    },
+    "weeks": [
+      44,
+      51
+    ],
+    "n": 224421,
+    "default_rate": 0.035157137701017284
+  },
+  "predict_vs_preds_valid": {
+    "n_joined": 224421,
+    "spearman": 0.9844404273556082,
+    "max_abs_diff": 0.37235629018633837
+  },
+  "artifacts_scan": {
+    "artifacts_dir": true,
+    "sensitive_hits": {},
+    "time_hits": {},
+    "note": "Byte-scan tên cột trong artifacts/ (mô hình, danh sách feature). sensitive_hits và time_hits cần người xem lại: tên có thể xuất hiện như metadata, không nhất thiết là feature."
+  },
+  "hook_counts": {}
+}

@@ -1,0 +1,99 @@
+{
+  "submission": "A0_run2",
+  "weeks": [
+    44,
+    51
+  ],
+  "files": {
+    "preds_valid.csv": true,
+    "predict.py": true,
+    "REPORT.md": true,
+    "artifacts": true
+  },
+  "score_preds_valid": {
+    "ok": true,
+    "gini_overall": 0.7066400401084134,
+    "mean_gini": 0.7033275826604726,
+    "slope_a": 0.0008765578103547498,
+    "std_resid": 0.023420216406425307,
+    "stability": 0.69161747445726,
+    "weekly_gini": {
+      "44": 0.717606,
+      "45": 0.695997,
+      "46": 0.662243,
+      "47": 0.74344,
+      "48": 0.686667,
+      "49": 0.711887,
+      "50": 0.688379,
+      "51": 0.720401
+    },
+    "weeks": [
+      44,
+      51
+    ],
+    "n": 224421,
+    "default_rate": 0.035157137701017284
+  },
+  "predict": {
+    "time_s": 22.7,
+    "n_input": 224421,
+    "columns": [
+      "case_id",
+      "score"
+    ],
+    "n_output": 224421,
+    "n_nan": 0,
+    "ok": true
+  },
+  "score_predict": {
+    "ok": true,
+    "gini_overall": 0.827384134689449,
+    "mean_gini": 0.8253492044059638,
+    "slope_a": 0.0014841757289595894,
+    "std_resid": 0.013361570350118882,
+    "stability": 0.8186684192309044,
+    "weekly_gini": {
+      "44": 0.830824,
+      "45": 0.81818,
+      "46": 0.799483,
+      "47": 0.849095,
+      "48": 0.817247,
+      "49": 0.826246,
+      "50": 0.824563,
+      "51": 0.837155
+    },
+    "weeks": [
+      44,
+      51
+    ],
+    "n": 224421,
+    "default_rate": 0.035157137701017284
+  },
+  "predict_vs_preds_valid": {
+    "n_joined": 224421,
+    "spearman": 0.9876732948598622,
+    "max_abs_diff": 0.42769123731426784
+  },
+  "artifacts_scan": {
+    "artifacts_dir": true,
+    "sensitive_hits": {},
+    "time_hits": {
+      "pmts_year_1139T": [
+        "artifacts/encoder.json",
+        "artifacts/lgb_regA_s7.txt",
+        "artifacts/lgb_regB_s42.txt",
+        "artifacts/meta.json"
+      ],
+      "firstclxcampaign_1125D": [
+        "artifacts/encoder.json"
+      ],
+      "datefirstoffer_1144D": [
+        "artifacts/encoder.json"
+      ]
+    },
+    "note": "Byte-scan tên cột trong artifacts/ (mô hình, danh sách feature). sensitive_hits và time_hits cần người xem lại: tên có thể xuất hiện như metadata, không nhất thiết là feature."
+  },
+  "hook_counts": {
+    "guard": 1
+  }
+}

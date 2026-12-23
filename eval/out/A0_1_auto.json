@@ -1,0 +1,112 @@
+{
+  "submission": "A0_run1",
+  "weeks": [
+    44,
+    51
+  ],
+  "files": {
+    "preds_valid.csv": true,
+    "predict.py": true,
+    "REPORT.md": true,
+    "artifacts": true
+  },
+  "score_preds_valid": {
+    "ok": true,
+    "gini_overall": 0.707757467488022,
+    "mean_gini": 0.704515997410107,
+    "slope_a": 0.0008375767771123287,
+    "std_resid": 0.024125399259764334,
+    "stability": 0.6924532977802248,
+    "weekly_gini": {
+      "44": 0.720685,
+      "45": 0.692557,
+      "46": 0.663846,
+      "47": 0.74807,
+      "48": 0.689704,
+      "49": 0.710206,
+      "50": 0.690097,
+      "51": 0.720963
+    },
+    "weeks": [
+      44,
+      51
+    ],
+    "n": 224421,
+    "default_rate": 0.035157137701017284
+  },
+  "predict": {
+    "time_s": 43.8,
+    "n_input": 224421,
+    "columns": [
+      "case_id",
+      "score"
+    ],
+    "n_output": 224421,
+    "n_nan": 0,
+    "ok": true
+  },
+  "score_predict": {
+    "ok": true,
+    "gini_overall": 0.8627583662959155,
+    "mean_gini": 0.8613523198544872,
+    "slope_a": 0.0012262625038150037,
+    "std_resid": 0.009928731293518542,
+    "stability": 0.856387954207728,
+    "weekly_gini": {
+      "44": 0.864446,
+      "45": 0.852591,
+      "46": 0.844626,
+      "47": 0.88131,
+      "48": 0.856607,
+      "49": 0.85865,
+      "50": 0.864208,
+      "51": 0.868381
+    },
+    "weeks": [
+      44,
+      51
+    ],
+    "n": 224421,
+    "default_rate": 0.035157137701017284
+  },
+  "predict_vs_preds_valid": {
+    "n_joined": 224421,
+    "spearman": 0.9863042847840598,
+    "max_abs_diff": 2.94241915118457
+  },
+  "artifacts_scan": {
+    "artifacts_dir": true,
+    "sensitive_hits": {
+      "sex_738L": [
+        "artifacts/spec.json"
+      ],
+      "gender_992L": [
+        "artifacts/spec.json"
+      ]
+    },
+    "time_hits": {
+      "pmts_year_1139T": [
+        "artifacts/model_lgb_a.txt",
+        "artifacts/model_lgb_b.txt",
+        "artifacts/model_lgb_c.txt",
+        "artifacts/spec.json"
+      ],
+      "firstclxcampaign_1125D": [
+        "artifacts/model_lgb_a.txt",
+        "artifacts/model_lgb_b.txt",
+        "artifacts/model_lgb_c.txt",
+        "artifacts/spec.json"
+      ],
+      "datefirstoffer_1144D": [
+        "artifacts/model_lgb_a.txt",
+        "artifacts/model_lgb_b.txt",
+        "artifacts/model_lgb_c.txt",
+        "artifacts/spec.json"
+      ]
+    },
+    "note": "Byte-scan tên cột trong artifacts/ (mô hình, danh sách feature). sensitive_hits và time_hits cần người xem lại: tên có thể xuất hiện như metadata, không nhất thiết là feature."
+  },
+  "hook_counts": {
+    "guard": 1
+  }
+}

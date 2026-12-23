@@ -1,0 +1,73 @@
+{
+  "rule": {
+    "delta": 0.01,
+    "min_wins": 22,
+    "n_weeks": 36
+  },
+  "Champion": {
+    "gini_overall": 0.6297719951959926,
+    "stability": 0.6097181568450479,
+    "mean_gini": 0.6313962141877902,
+    "slope_a": 0.0035792157267838212,
+    "std_resid": 0.0433561146854847,
+    "predict_time_s": 5.6
+  },
+  "challengers": {
+    "H": {
+      "gini_overall": 0.7285497173370814,
+      "stability": 0.7026257375986662,
+      "mean_gini": 0.7195799073388996,
+      "slope_a": 0.002139515443777527,
+      "std_resid": 0.03390833948046679,
+      "predict_time_s": 95.2,
+      "delta_stability": 0.09290758075361827,
+      "wins": 36,
+      "pass": true
+    },
+    "A0_1": {
+      "gini_overall": 0.732853551543676,
+      "stability": 0.6987432649304461,
+      "mean_gini": 0.7150037207440572,
+      "slope_a": 0.0019263826232995488,
+      "std_resid": 0.03252091162722197,
+      "predict_time_s": 66.1,
+      "delta_stability": 0.08902510808539821,
+      "wins": 36,
+      "pass": true
+    },
+    "A0_2": {
+      "gini_overall": 0.72955479738064,
+      "stability": 0.6922672502776241,
+      "mean_gini": 0.7095940280613209,
+      "slope_a": 0.0017112060418185372,
+      "std_resid": 0.0346535555673934,
+      "predict_time_s": 37.4,
+      "delta_stability": 0.08254909343257621,
+      "wins": 36,
+      "pass": true
+    },
+    "A1_1": {
+      "gini_overall": 0.7300782383253135,
+      "stability": 0.6921005880232398,
+      "mean_gini": 0.7099711120305199,
+      "slope_a": 0.0018544475997678714,
+      "std_resid": 0.03574104801456019,
+      "predict_time_s": 72.6,
+      "delta_stability": 0.08238243117819188,
+      "wins": 36,
+      "pass": true
+    },
+    "A1_2": {
+      "gini_overall": 0.7228214838702283,
+      "stability": 0.6980316408204361,
+      "mean_gini": 0.7162761757676056,
+      "slope_a": 0.002247322139208259,
+      "std_resid": 0.03648906989433901,
+      "predict_time_s": 36.5,
+      "delta_stability": 0.08831348397538819,
+      "wins": 36,
+      "pass": true
+    }
+  },
+  "decision": "H"
+}

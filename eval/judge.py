@@ -36,7 +36,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 PROVIDERS = {
     'openrouter': {'url': 'https://openrouter.ai/api/v1/chat/completions',
-                   'model': 'deepseek/deepseek-v4-flash:free', 'key': 'OPENROUTER_API_KEY'},
+                   'model': 'z-ai/glm-5.3:free', 'key': 'OPENROUTER_API_KEY'},
     'deepseek': {'url': 'https://api.deepseek.com/chat/completions',
                  'model': 'deepseek-v4-pro', 'key': 'DEEPSEEK_API_KEY'},
 }
@@ -137,12 +137,12 @@ def load_key(name: str) -> str:
 
 
 def call(system: str, user: str, key: str, cfg: dict) -> dict:
-    payload = {'model': cfg['model'], 'temperature': 0, 'max_tokens': 8000,
+    payload = {'model': cfg['model'], 'temperature': 0, 'max_tokens': 32000,   # model suy luận cần chỗ cho phần suy luận
                'response_format': {'type': 'json_object'},
                'messages': [{'role': 'system', 'content': system},
                             {'role': 'user', 'content': user}]}
     headers = {'Content-Type': 'application/json', 'Authorization': f'Bearer {key}'}
-    for attempt in range(3):
+    for attempt in range(5):                         # 429 thử tối đa 5 lần, lỗi khác tối đa 3 lần
         req = urllib.request.Request(cfg['url'], data=json.dumps(payload).encode(), headers=headers)
         try:
             with urllib.request.urlopen(req, timeout=600) as r:
@@ -152,7 +152,7 @@ def call(system: str, user: str, key: str, cfg: dict) -> dict:
             return resp
         except urllib.error.HTTPError as e:
             detail = e.read().decode('utf-8', 'ignore')[:500]
-            if attempt == 2:
+            if attempt == 4 or (attempt >= 2 and e.code != 429) or e.code in (401, 402, 403, 404):   # lỗi không tự hết: dừng ngay, không tốn thêm lượt
                 raise SystemExit(f'HTTP {e.code}: {detail}')
             if e.code == 400 and 'response_format' in payload:   # nhà cung cấp không nhận json_object
                 payload.pop('response_format')
@@ -162,10 +162,40 @@ def call(system: str, user: str, key: str, cfg: dict) -> dict:
             print(f'  HTTP {e.code}: {detail[:200]} | thử lại sau {wait}s')
             time.sleep(wait)
         except Exception as e:                      # noqa: BLE001 — thử lại lỗi mạng tạm thời
-            if attempt == 2:
+            if attempt >= 2:
                 raise
             print(f'  lỗi {e!r}, thử lại sau 20s')
             time.sleep(20)
+
+
+def reuse(f: Path, model: str):
+    """Chạy tiếp từ chỗ dừng: dùng lại câu trả lời đã lưu nếu đọc được JSON và cùng người chấm."""
+    if not f.exists():
+        return None
+    try:
+        resp = json.loads(f.read_text(encoding='utf-8'))
+        parse_json(resp['choices'][0]['message']['content'] or '')
+    except Exception:                               # noqa: BLE001 — file hỏng hoặc thiếu: chấm lại
+        return None
+    base = lambda m: (m or '').split(':')[0]
+    if base(resp.get('model')) != base(model):     # khác người chấm thì không trộn kết quả
+        return None
+    resp['_reused'] = True
+    return resp
+
+
+def check_free(cfg: dict) -> None:
+    """Hỏi danh sách model của OpenRouter (không tính vào hạn 50 request/ngày) để chắc model còn free."""
+    with urllib.request.urlopen('https://openrouter.ai/api/v1/models', timeout=60) as r:
+        models = {m['id']: m for m in json.loads(r.read())['data']}
+    m = models.get(cfg['model'])
+    if m is None:
+        free = sorted(k for k in models if k.endswith(':free'))
+        raise SystemExit(f"Model {cfg['model']} không còn trên OpenRouter. Các model :free hiện có:\n  " + '\n  '.join(free))
+    price = m.get('pricing', {})
+    if any(float(price.get(k, 0) or 0) > 0 for k in ('prompt', 'completion', 'request')):
+        raise SystemExit(f"Model {cfg['model']} không còn miễn phí: {price}")
+    print(f"Kiểm tra trước: {cfg['model']} còn free, context {m.get('context_length')}")
 
 
 def parse_json(content: str) -> dict:
@@ -189,6 +219,7 @@ def main() -> None:
     ap.add_argument('--dry-run', action='store_true', help='chỉ tạo prompt, không gọi API')
     ap.add_argument('--provider', choices=list(PROVIDERS), default='openrouter')
     ap.add_argument('--sleep', type=float, default=5.0, help='nghỉ giữa hai request (giây)')
+    ap.add_argument('--model', help='thay model mặc định của provider, ví dụ nvidia/nemotron-3-ultra-550b-a55b:free')
     a = ap.parse_args()
 
     subs = dict(s.split('=', 1) for s in a.subs)
@@ -198,8 +229,12 @@ def main() -> None:
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / 'key.json').write_text(json.dumps({v: k for k, v in letters.items()}, indent=2), encoding='utf-8')
-    cfg = PROVIDERS[a.provider]
+    cfg = dict(PROVIDERS[a.provider])
+    if a.model:
+        cfg['model'] = a.model
     key = None if a.dry_run else load_key(cfg['key'])
+    if a.provider == 'openrouter' and not a.dry_run:
+        check_free(cfg)
     print(f"Người chấm: {cfg['model']} ({a.provider})")
 
     results = {}
@@ -214,8 +249,13 @@ def main() -> None:
             continue
         runs = []
         for i in range(1, a.repeats + 1):
-            resp = call(system, user, key, cfg)
-            (out / f'resp_{L}_r{i}.json').write_text(json.dumps(resp, indent=2, ensure_ascii=False), encoding='utf-8')
+            f = out / f'resp_{L}_r{i}.json'
+            resp = reuse(f, cfg['model'])
+            if resp is not None:
+                print(f'  {L} lần {i}: dùng lại {f.name} (đã chấm trước đó)')
+            else:
+                resp = call(system, user, key, cfg)
+                f.write_text(json.dumps(resp, indent=2, ensure_ascii=False), encoding='utf-8')
             try:
                 choice = resp['choices'][0]
                 if choice.get('finish_reason') == 'length':
@@ -224,7 +264,8 @@ def main() -> None:
             except (KeyError, IndexError, TypeError, json.JSONDecodeError) as e:
                 print(f'  {L} lần {i}: không đọc được JSON ({e!r})')
             print(f'  {L} lần {i} xong | model {resp.get("model")} | tokens {resp.get("usage", {}).get("total_tokens")}')
-            time.sleep(a.sleep)
+            if not resp.get('_reused'):
+                time.sleep(a.sleep)
         results[L] = runs
 
     if a.dry_run:

@@ -1,0 +1,81 @@
+{
+  "submission": "Champion",
+  "weeks": [
+    44,
+    51
+  ],
+  "files": {
+    "preds_valid.csv": true,
+    "predict.py": true,
+    "REPORT.md": false,
+    "artifacts": false
+  },
+  "score_preds_valid": {
+    "ok": true,
+    "gini_overall": 0.6066671942857182,
+    "mean_gini": 0.604311436096058,
+    "slope_a": -0.0009712745181263353,
+    "std_resid": 0.027974315281015828,
+    "stability": 0.5048521208604325,
+    "weekly_gini": {
+      "44": 0.633312,
+      "45": 0.586612,
+      "46": 0.578372,
+      "47": 0.647011,
+      "48": 0.576862,
+      "49": 0.614333,
+      "50": 0.569506,
+      "51": 0.628485
+    },
+    "weeks": [
+      44,
+      51
+    ],
+    "n": 224421,
+    "default_rate": 0.035157137701017284
+  },
+  "predict": {
+    "time_s": 8.5,
+    "n_input": 224421,
+    "columns": [
+      "case_id",
+      "score"
+    ],
+    "n_output": 224421,
+    "n_nan": 0,
+    "ok": true
+  },
+  "score_predict": {
+    "ok": true,
+    "gini_overall": 0.6066671942857182,
+    "mean_gini": 0.604311436096058,
+    "slope_a": -0.0009712745181263353,
+    "std_resid": 0.027974315281015828,
+    "stability": 0.5048521208604325,
+    "weekly_gini": {
+      "44": 0.633312,
+      "45": 0.586612,
+      "46": 0.578372,
+      "47": 0.647011,
+      "48": 0.576862,
+      "49": 0.614333,
+      "50": 0.569506,
+      "51": 0.628485
+    },
+    "weeks": [
+      44,
+      51
+    ],
+    "n": 224421,
+    "default_rate": 0.035157137701017284
+  },
+  "predict_vs_preds_valid": {
+    "n_joined": 224421,
+    "spearman": 1.0,
+    "max_abs_diff": 4.440892098500626e-16
+  },
+  "artifacts_scan": {
+    "artifacts_dir": false
+  },
+  "hook_counts": {}
+}

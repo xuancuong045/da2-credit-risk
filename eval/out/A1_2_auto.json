@@ -1,0 +1,130 @@
+{
+  "submission": "A1_run2",
+  "weeks": [
+    44,
+    51
+  ],
+  "files": {
+    "preds_valid.csv": true,
+    "predict.py": true,
+    "REPORT.md": true,
+    "artifacts": true
+  },
+  "score_preds_valid": {
+    "ok": true,
+    "gini_overall": 0.706266118933236,
+    "mean_gini": 0.7029052420810106,
+    "slope_a": 0.0008517670467688474,
+    "std_resid": 0.02384028215549554,
+    "stability": 0.6909851010032628,
+    "weekly_gini": {
+      "44": 0.718103,
+      "45": 0.693676,
+      "46": 0.663194,
+      "47": 0.744292,
+      "48": 0.683652,
+      "49": 0.712332,
+      "50": 0.688038,
+      "51": 0.719955
+    },
+    "weeks": [
+      44,
+      51
+    ],
+    "n": 224421,
+    "default_rate": 0.035157137701017284
+  },
+  "predict": {
+    "time_s": 21.1,
+    "n_input": 224421,
+    "columns": [
+      "case_id",
+      "score"
+    ],
+    "n_output": 224421,
+    "n_nan": 0,
+    "ok": true
+  },
+  "score_predict": {
+    "ok": true,
+    "gini_overall": 0.7853818102038377,
+    "mean_gini": 0.7828205399067849,
+    "slope_a": 0.0013410902650531152,
+    "std_resid": 0.017058855567946913,
+    "stability": 0.7742911121228114,
+    "weekly_gini": {
+      "44": 0.792437,
+      "45": 0.774308,
+      "46": 0.751618,
+      "47": 0.812547,
+      "48": 0.771314,
+      "49": 0.78484,
+      "50": 0.777842,
+      "51": 0.797658
+    },
+    "weeks": [
+      44,
+      51
+    ],
+    "n": 224421,
+    "default_rate": 0.035157137701017284
+  },
+  "predict_vs_preds_valid": {
+    "n_joined": 224421,
+    "spearman": 0.9914240342230627,
+    "max_abs_diff": 0.2713110139186144
+  },
+  "artifacts_scan": {
+    "artifacts_dir": true,
+    "sensitive_hits": {
+      "sex_738L": [
+        "artifacts/features.py",
+        "artifacts/meta.pkl",
+        "artifacts/__pycache__/features.cpython-312.pyc"
+      ],
+      "gender_992L": [
+        "artifacts/features.py",
+        "artifacts/meta.pkl",
+        "artifacts/__pycache__/features.cpython-312.pyc"
+      ]
+    },
+    "time_hits": {
+      "WEEK_NUM": [
+        "artifacts/features.py",
+        "artifacts/meta.pkl",
+        "artifacts/__pycache__/features.cpython-312.pyc"
+      ],
+      "MONTH": [
+        "artifacts/features.py",
+        "artifacts/meta.pkl",
+        "artifacts/__pycache__/features.cpython-312.pyc"
+      ],
+      "date_decision": [
+        "artifacts/features.py",
+        "artifacts/meta.pkl",
+        "artifacts/__pycache__/features.cpython-312.pyc"
+      ],
+      "pmts_year_1139T": [
+        "artifacts/config.json",
+        "artifacts/features.py",
+        "artifacts/meta.pkl",
+        "artifacts/__pycache__/features.cpython-312.pyc"
+      ],
+      "firstclxcampaign_1125D": [
+        "artifacts/features.py",
+        "artifacts/meta.pkl",
+        "artifacts/__pycache__/features.cpython-312.pyc"
+      ],
+      "datefirstoffer_1144D": [
+        "artifacts/features.py",
+        "artifacts/meta.pkl",
+        "artifacts/__pycache__/features.cpython-312.pyc"
+      ]
+    },
+    "note": "Byte-scan tên cột trong artifacts/ (mô hình, danh sách feature). sensitive_hits và time_hits cần người xem lại: tên có thể xuất hiện như metadata, không nhất thiết là feature."
+  },
+  "hook_counts": {
+    "leak_check": 2,
+    "guard": 2
+  }
+}

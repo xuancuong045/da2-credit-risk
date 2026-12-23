@@ -1,0 +1,225 @@
+{
+  "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+  "provider": "openrouter",
+  "time": "2026-12-23T15:52:24",
+  "repeats": 3,
+  "scores": {
+    "X": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 3,
+        "min": 3,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 3,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "Y": {
+      "C1": {
+        "median": 2,
+        "min": 1,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 3,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "Z": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 3,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "U": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "V": {
+      "C1": {
+        "median": 1,
+        "min": 0,
+        "max": 1
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 3,
+        "min": 2,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": [
+        "Sử dụng tập Valid (tuần 44-51) làm mục tiêu tối ưu cho Optuna (tinh chỉnh siêu tham số), vi phạm quy tắc không dùng nhãn Valid để fit bất kỳ bước nào."
+      ]
+    }
+  }
+}

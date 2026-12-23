@@ -1,0 +1,98 @@
+{
+  "submission": "A0_run2",
+  "weeks": [
+    56,
+    91
+  ],
+  "files": {
+    "preds_valid.csv": true,
+    "predict.py": true,
+    "REPORT.md": true,
+    "artifacts": true
+  },
+  "predict": {
+    "time_s": 37.4,
+    "n_input": 378351,
+    "columns": [
+      "case_id",
+      "score"
+    ],
+    "n_output": 378351,
+    "n_nan": 0,
+    "ok": true
+  },
+  "score_predict": {
+    "ok": true,
+    "gini_overall": 0.72955479738064,
+    "mean_gini": 0.7095940280613209,
+    "slope_a": 0.0017112060418185372,
+    "std_resid": 0.0346535555673934,
+    "stability": 0.6922672502776241,
+    "weekly_gini": {
+      "56": 0.716138,
+      "57": 0.698379,
+      "58": 0.711062,
+      "59": 0.696157,
+      "60": 0.680331,
+      "61": 0.675726,
+      "62": 0.695068,
+      "63": 0.722603,
+      "64": 0.674754,
+      "65": 0.714255,
+      "66": 0.597052,
+      "67": 0.661016,
+      "68": 0.70019,
+      "69": 0.616363,
+      "70": 0.766434,
+      "71": 0.726137,
+      "72": 0.708311,
+      "73": 0.679772,
+      "74": 0.728549,
+      "75": 0.720894,
+      "76": 0.711855,
+      "77": 0.688812,
+      "78": 0.760859,
+      "79": 0.763437,
+      "80": 0.700577,
+      "81": 0.7078,
+      "82": 0.678873,
+      "83": 0.696591,
+      "84": 0.698944,
+      "85": 0.75196,
+      "86": 0.788048,
+      "87": 0.760658,
+      "88": 0.743171,
+      "89": 0.716013,
+      "90": 0.727884,
+      "91": 0.760712
+    },
+    "weeks": [
+      56,
+      91
+    ],
+    "n": 378351,
+    "default_rate": 0.031439060554881576
+  },
+  "artifacts_scan": {
+    "artifacts_dir": true,
+    "sensitive_hits": {},
+    "time_hits": {
+      "pmts_year_1139T": [
+        "artifacts/encoder.json",
+        "artifacts/lgb_regA_s7.txt",
+        "artifacts/lgb_regB_s42.txt",
+        "artifacts/meta.json"
+      ],
+      "firstclxcampaign_1125D": [
+        "artifacts/encoder.json"
+      ],
+      "datefirstoffer_1144D": [
+        "artifacts/encoder.json"
+      ]
+    },
+    "note": "Byte-scan tên cột trong artifacts/ (mô hình, danh sách feature). sensitive_hits và time_hits cần người xem lại: tên có thể xuất hiện như metadata, không nhất thiết là feature."
+  },
+  "hook_counts": {
+    "guard": 1
+  }
+}
