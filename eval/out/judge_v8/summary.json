@@ -1,0 +1,223 @@
+{
+  "model": "command-a-plus-05-2026",
+  "provider": "cohere",
+  "time": "2026-12-26T16:25:07",
+  "repeats": 3,
+  "scores": {
+    "X": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "Y": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "Z": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "U": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "V": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    }
+  }
+}

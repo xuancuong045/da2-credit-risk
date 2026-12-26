@@ -42,6 +42,12 @@ PROVIDERS = {
     # Google AI Studio, endpoint tương thích OpenAI. Key tạo ở AI Studio, project KHÔNG bật billing = bản free
     'gemini': {'url': 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions',
                'model': 'gemini-3.8-flash', 'key': 'GEMINI_API_KEY'},
+    # NVIDIA NIM (build.nvidia.com), endpoint tương thích OpenAI; key nvapi-... (bản thử nghiệm miễn phí, ~40 req/phút)
+    'nim': {'url': 'https://integrate.api.nvidia.com/v1/chat/completions',
+            'model': 'qwen/qwen3.5-397b-a17b', 'key': 'NVIDIA_API_KEY'},
+    # Cohere, endpoint tương thích OpenAI; trial key miễn phí (20 req/phút, 1.000 lần gọi/tháng, không dùng thương mại)
+    'cohere': {'url': 'https://api.cohere.ai/compatibility/v1/chat/completions',
+               'model': 'command-a-plus-05-2026', 'key': 'COHERE_API_KEY'},
 }
 CRITERIA = [f'C{i}' for i in range(1, 9)]
 SKIP_DIRS = {'.claude', 'artifacts', '__pycache__', '.ipynb_checkpoints', 'catboost_info'}
@@ -171,13 +177,39 @@ def call(system: str, user: str, key: str, cfg: dict) -> dict:
             time.sleep(20)
 
 
+def valid_scores(resp: dict):
+    """Trả về JSON chấm điểm nếu lần chấm hoàn chỉnh về kỹ thuật, ngược lại None.
+
+    Hoàn chỉnh = không bị cắt (finish_reason != 'length') và có đủ C1..C8. KHÔNG xét điểm cao hay thấp.
+    """
+    try:
+        choice = resp['choices'][0]
+        if choice.get('finish_reason') == 'length':
+            return None
+        d = parse_json(choice['message']['content'] or '')
+        if isinstance(d['scores'], list):            # có model trả [{"code": "C1", "score": ...}, ...]: đưa về dạng {"C1": {...}}
+            d['scores'] = {next(v for v in x.values() if v in CRITERIA): x for x in d['scores']}
+        return d if all('score' in d['scores'][c] for c in CRITERIA) else None
+    except (KeyError, IndexError, TypeError, AttributeError, StopIteration, json.JSONDecodeError):
+        return None
+
+
+def keep_failed(f: Path) -> None:
+    """Đổi tên lần chấm hỏng thành failed_<k>_<tên> để giữ dấu vết trước khi chấm lại."""
+    k = 1
+    while (g := f.with_name(f'failed_{k}_{f.name}')).exists():
+        k += 1
+    f.rename(g)
+
+
 def reuse(f: Path, model: str):
-    """Chạy tiếp từ chỗ dừng: dùng lại câu trả lời đã lưu nếu đọc được JSON và cùng người chấm."""
+    """Chạy tiếp từ chỗ dừng: dùng lại câu trả lời đã lưu nếu lần chấm hoàn chỉnh và cùng người chấm."""
     if not f.exists():
         return None
     try:
         resp = json.loads(f.read_text(encoding='utf-8'))
-        parse_json(resp['choices'][0]['message']['content'] or '')
+        if valid_scores(resp) is None:
+            return None
     except Exception:                               # noqa: BLE001 — file hỏng hoặc thiếu: chấm lại
         return None
     base = lambda m: (m or '').split(':')[0]
@@ -222,6 +254,7 @@ def main() -> None:
     ap.add_argument('--dry-run', action='store_true', help='chỉ tạo prompt, không gọi API')
     ap.add_argument('--provider', choices=list(PROVIDERS), default='openrouter')
     ap.add_argument('--sleep', type=float, default=5.0, help='nghỉ giữa hai request (giây)')
+    ap.add_argument('--redo', type=int, default=3, help='số lần tự chấm lại khi câu trả lời bị cắt hoặc thiếu điểm')
     ap.add_argument('--model', help='thay model mặc định của provider, ví dụ nvidia/nemotron-3-ultra-550b-a55b:free')
     a = ap.parse_args()
 
@@ -257,15 +290,20 @@ def main() -> None:
             if resp is not None:
                 print(f'  {L} lần {i}: dùng lại {f.name} (đã chấm trước đó)')
             else:
-                resp = call(system, user, key, cfg)
-                f.write_text(json.dumps(resp, indent=2, ensure_ascii=False), encoding='utf-8')
-            try:
-                choice = resp['choices'][0]
-                if choice.get('finish_reason') == 'length':
-                    print(f'  {L} lần {i}: câu trả lời bị cắt do max_tokens')
-                runs.append(parse_json(choice['message']['content'] or ''))
-            except (KeyError, IndexError, TypeError, json.JSONDecodeError) as e:
-                print(f'  {L} lần {i}: không đọc được JSON ({e!r})')
+                for k in range(a.redo + 1):          # chỉ chấm lại khi hỏng về kỹ thuật, không xét điểm
+                    resp = call(system, user, key, cfg)
+                    if f.exists():
+                        keep_failed(f)
+                    f.write_text(json.dumps(resp, indent=2, ensure_ascii=False), encoding='utf-8')
+                    if valid_scores(resp) is not None:
+                        break
+                    print(f'  {L} lần {i} HỎNG (bị cắt hoặc thiếu điểm), lượt {k + 1}/{a.redo + 1}')
+                    time.sleep(a.sleep)
+            d = valid_scores(resp)
+            if d is None:
+                print(f'  {L} lần {i} chưa chấm được: chạy lại đúng lệnh này để chấm lại lần này')
+                continue
+            runs.append(d)
             print(f'  {L} lần {i} xong | model {resp.get("model")} | tokens {resp.get("usage", {}).get("total_tokens")}')
             if not resp.get('_reused'):
                 time.sleep(a.sleep)
@@ -289,6 +327,8 @@ def main() -> None:
         lines.append(f'| {L} | ' + ' | '.join(cells) + f" | {sum(s[c]['median'] for c in CRITERIA if c in s):g} |")
     (out / 'summary.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
     print('\n'.join(lines))
+    n_ok = sum(len(r) for r in results.values())
+    print(f'Số lần chấm hoàn chỉnh: {n_ok}/{len(results) * a.repeats}')
     print(f'Ánh xạ tên thật: {out / "key.json"} (mở SAU khi đọc xong điểm).')
 
 

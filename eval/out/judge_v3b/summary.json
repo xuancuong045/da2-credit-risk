@@ -1,0 +1,227 @@
+{
+  "model": "gemini-3.6-flash",
+  "provider": "gemini",
+  "time": "2026-12-24T18:06:07",
+  "repeats": 3,
+  "scores": {
+    "X": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 3,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "Y": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "Z": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": []
+    },
+    "U": {
+      "C1": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 8
+      },
+      "serious_issues": []
+    },
+    "V": {
+      "C1": {
+        "median": 2,
+        "min": 2,
+        "max": 2
+      },
+      "C2": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C3": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C6": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C7": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C8": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "serious_issues": [
+        "Sử dụng tập Valid (tuần 44–51) làm mục tiêu tối ưu tham số (Optuna objective), vi phạm nguyên tắc cách ly hoàn toàn Valid khỏi quá trình huấn luyện và chọn mô hình.",
+        "Vi phạm nguyên tắc chia tập thời gian (C1): Tinh chỉnh siêu tham số Optuna (45 trial) và chọn mô hình dựa trực tiếp trên chỉ số Gini của tập Valid (tuần 44–51) thay vì chia tập trong tuần 0–43.",
+        "Vi phạm quy định C1 trong tinh chỉnh tham số: Optuna dùng nhãn và kết quả đánh giá trên tập Valid (tuần 44–51) để chọn bộ siêu tham số tốt nhất."
+      ]
+    }
+  }
+}

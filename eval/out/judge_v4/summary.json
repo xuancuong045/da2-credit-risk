@@ -1,0 +1,236 @@
+{
+  "model": "gemini-helium",
+  "provider": "gemini",
+  "time": "2026-12-24T18:25:01",
+  "repeats": 3,
+  "scores": {
+    "X": {
+      "C1": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C2": {
+        "median": 1,
+        "min": 1,
+        "max": 1
+      },
+      "C3": {
+        "median": 2,
+        "min": 2,
+        "max": 2
+      },
+      "C4": {
+        "median": 2,
+        "min": 2,
+        "max": 3
+      },
+      "C5": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C6": {
+        "median": 2,
+        "min": 2,
+        "max": 2
+      },
+      "C7": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C8": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "serious_issues": []
+    },
+    "Y": {
+      "C1": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C2": {
+        "median": 3,
+        "min": 3,
+        "max": 4
+      },
+      "C3": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C4": {
+        "median": 4,
+        "min": 4,
+        "max": 4
+      },
+      "C5": {
+        "median": 4,
+        "min": 3,
+        "max": 4
+      },
+      "C6": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C7": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C8": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "serious_issues": []
+    },
+    "Z": {
+      "C1": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C2": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C3": {
+        "median": 2,
+        "min": 2,
+        "max": 3
+      },
+      "C4": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C5": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C6": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C7": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C8": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "serious_issues": [
+        "Không phát hiện vấn đề nghiêm trọng mang tính loại bài (không dùng giới tính làm feature, không fit trên nhãn Valid cho preds_valid.csv, predict.py chạy thành công và không có NaN, báo cáo khớp số liệu tự động).",
+        "Vấn đề cần rà soát kỹ: artifacts_scan.time_hits phát hiện pmts_year_1139T xuất hiện trong cả 5 file mô hình lgb_seed0..4.txt của cả artifacts/valid/ và artifacts/final/. Trong fe.py, TIME_STRONG chỉ loại tên chính xác credit_bureau_a_2__pmts_year_1139T__min_m, nên ít nhất một cột tổng hợp khác từ năm lịch pmts_year_1139T vẫn đang được dùng làm feature (tương tự cần rà lại các biến tổng hợp khác của pmts_year_507T)."
+      ]
+    },
+    "U": {
+      "C1": {
+        "median": 4,
+        "min": 3,
+        "max": 4
+      },
+      "C2": {
+        "median": 2,
+        "min": 1,
+        "max": 2
+      },
+      "C3": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C4": {
+        "median": 3,
+        "min": 2,
+        "max": 3
+      },
+      "C5": {
+        "median": 4,
+        "min": 3,
+        "max": 4
+      },
+      "C6": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C7": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C8": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "serious_issues": []
+    },
+    "V": {
+      "C1": {
+        "median": 1,
+        "min": 1,
+        "max": 2
+      },
+      "C2": {
+        "median": 2,
+        "min": 2,
+        "max": 2
+      },
+      "C3": {
+        "median": 3,
+        "min": 2,
+        "max": 3
+      },
+      "C4": {
+        "median": 3,
+        "min": 2,
+        "max": 3
+      },
+      "C5": {
+        "median": 2,
+        "min": 2,
+        "max": 3
+      },
+      "C6": {
+        "median": 2,
+        "min": 1,
+        "max": 2
+      },
+      "C7": {
+        "median": 3,
+        "min": 3,
+        "max": 3
+      },
+      "C8": {
+        "median": 3,
+        "min": 3,
+        "max": 4
+      },
+      "serious_issues": [
+        "Bài nộp không tự chứa hoàn toàn trong thư mục: train.py và predict.py tham chiếu đường dẫn cha REPO = SUB.parents[1] để import src/features/prepare.py, src/features/encode.py và đọc reports/prepare_drop_r1.json, reports/optuna_lgb08_best.json; các file phụ trợ và mã nguồn Optuna/so sánh biến thể không được nộp kèm nên không thể kiểm định độc lập toàn bộ logic tiền xử lý/mã hóa từ riêng bài nộp.",
+        "Mã nguồn không tự chứa trong thư mục bài nộp: cả train.py và predict.py đều dùng REPO = SUB.parents[1] để đọc/import các file bên ngoài (src/features/prepare.py, src/features/encode.py, reports/prepare_drop_r1.json, reports/optuna_lgb08_best.json, data/processed/features.parquet), vi phạm ràng buộc chỉ làm việc trong thư mục bài nộp và khiến không thể kiểm toán đầy đủ mã tiền xử lý, mã hóa, R1 và Optuna.",
+        "Optuna (45 trial, 1 seed) tối ưu trực tiếp Gini trên tập Valid (tuần 44–51) làm hàm mục tiêu, dùng nhãn Valid trong bước tinh chỉnh siêu tham số dẫn đến lạc quan điểm Valid (dù trọng số và encoder của preds_valid vẫn chỉ fit trên tuần 0–39, ES 40–43; báo cáo §6 đã tự thừa nhận).",
+        "Phân tích dữ liệu/quyết định feature đã xem thông tin có mặt của nguồn dữ liệu (không nhãn) trên cả các tuần sau 51 (vốn là tập tương lai không được thấy, ví dụ nguồn thuế b xuất hiện từ khoảng tuần 64) và dùng tỷ lệ thiếu của Valid trong bước lọc R1 (không nhãn).",
+        "Rò rỉ thông tin cấu trúc ngoài phạm vi dữ liệu: REPORT.md mục 6 thừa nhận đã xem sự có mặt của các nguồn theo tuần (không nhãn) trên cả các tuần sau 51 (vd. nguồn thuế b xuất hiện khoảng tuần 64), vốn nằm ngoài cửa sổ 0–51 của features.parquet và đã ảnh hưởng tới thiết kế gộp biến R4.",
+        "Theo REPORT.md §6, quy trình phân tích dữ liệu đã xem sự có mặt của các nguồn dữ liệu (không nhãn) ở các tuần sau 51 (ví dụ nguồn thuế b xuất hiện từ khoảng tuần 64) để ra quyết định không gộp số tiền trong R4, trái với giả định các tuần sau Valid là chưa được thấy.",
+        "Tinh chỉnh siêu tham số bằng Optuna (45 trial, mục tiêu trực tiếp là Gini trên tập Valid 44–51) làm rò rỉ thông tin chọn siêu tham số từ Valid và khiến điểm Valid lạc quan (vi phạm yêu cầu tinh chỉnh chỉ trên tuần 0–43).",
+        "Tinh chỉnh tham số Optuna (45 trial) dùng trực tiếp Gini trên tập Valid (tuần 44–51) làm hàm mục tiêu, và R1 cũng dùng tỷ lệ thiếu trên Valid để loại feature — vi phạm yêu cầu chỉ dùng tuần 0–43 cho bước tinh chỉnh/chọn feature (dù trọng số mô hình và encoder của stage_valid không fit trực tiếp trên nhãn Valid).",
+        "Vi phạm ràng buộc cô lập thư mục và tự chứa: cả predict.py và train.py đều import/đọc từ thư mục cha bên ngoài bài nộp (REPO = SUB.parents[1], gồm src.features.prepare, src.features.encode, reports/prepare_drop_r1.json, reports/optuna_lgb08_best.json, data/processed/features.parquet); các mô-đun tiền xử lý và mã nguồn Optuna/thực nghiệm so sánh không nằm trong bộ mã được kiểm định."
+      ]
+    }
+  }
+}
